@@ -43,3 +43,19 @@ TEST_HOOK is a self-contained Python file copied into the isolated runner. Read 
 Default image `emby/embyserver:4.10.2.0@sha256:7082c63b10a2fcb3805a7eaebba407d5723bc57c085c9f0b29b7d0a702765cc1`. Set SERVER_IMAGE to another full image reference for compatibility testing. Reset before switching versions. The adapter and build target are specific to net8.0 with Emby 4.10.2.0 assemblies. Fixture generation uses digest-pinned mwader/static-ffmpeg 9.0.2-1 and ffprobe. See fixtures/manifest.json for the expected paths.
 
 [Upstream reference](https://github.com/MediaBrowser/Emby.SDK/tree/4.10.2.0). Use Emby under its applicable server and SDK terms. No SDK redistribution rights are assumed. No server binaries, database snapshots or external harness code are committed. See VALIDATION.md for tested coverage.
+
+## GitHub releases
+
+A pushed stable tag such as `v1.2.3` builds and tests the Linux amd64 harness image, pushes `ghcr.io/<owner>/emby-test-harness:v1.2.3` using the workflow token, and creates or updates the GitHub release. The package path follows the actual repository name in lowercase. The release asset pins the pushed digest. The official media server is pulled separately.
+
+Download **docker-compose.yml** into an empty directory. Docker Compose v2 with the wait command or newer is required. For a private package, sign in to GHCR with read access first. No .env file or source checkout is required. Run these commands in order and check that seed exits successfully.
+
+```sh
+docker compose up -d
+docker compose wait seed
+docker compose run --rm --no-deps check
+```
+
+Open http://127.0.0.1:8096 or set UI_PORT before starting. The password is generated locally in the auth volume. For interactive use only, read it with `docker compose run --rm --no-deps seed cat /secret`. Use `docker compose down` to stop or `docker compose down -v` to reset this sandbox. Use a different Compose project name for concurrent copies.
+
+To test packaging locally from source, run `python release.py test emby-test-harness:local`. This builds the image, runs the packaged scenario on a temporary Compose project, then removes its containers and volumes. The local image and dist/docker-compose.yml remain available.

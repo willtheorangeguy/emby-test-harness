@@ -1,0 +1,49 @@
+name: emby-sandbox
+services:
+  init:
+    image: HARNESS_IMAGE
+    network_mode: none
+    command: [python, /init.py]
+    volumes: [media:/media, auth:/auth, plugins:/plugins]
+  server:
+    image: ${SERVER_IMAGE:-emby/embyserver:4.10.2.0@sha256:7082c63b10a2fcb3805a7eaebba407d5723bc57c085c9f0b29b7d0a702765cc1}
+    environment:
+      TZ: UTC
+      UID: '0'
+      GID: '0'
+    volumes:
+      - media:/media:ro
+      - state:/config
+      - plugins:/config/plugins
+    depends_on:
+      init:
+        condition: service_completed_successfully
+  seed:
+    image: HARNESS_IMAGE
+    depends_on: [server]
+    environment: &env
+      SERVER_URL: http://server:8096
+    command: [python, /work/seed.py]
+    volumes: [auth:/auth:ro, client:/client]
+  check:
+    profiles: [test]
+    image: HARNESS_IMAGE
+    environment: *env
+    volumes: [client:/client]
+    command: [python, /work/effect.py]
+  ui:
+    image: HARNESS_IMAGE
+    depends_on: [server]
+    command: [python, /work/ui.py, "8096"]
+    networks: [default, display]
+    ports: ["127.0.0.1:${UI_PORT:-8096}:8080"]
+networks:
+  default:
+    internal: true
+  display: {}
+volumes:
+  media:
+  state:
+  auth:
+  client:
+  plugins:
