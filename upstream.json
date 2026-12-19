@@ -1,0 +1,6 @@
+{
+  "image": "emby/embyserver:4.10.2.0@sha256:7082c63b10a2fcb3805a7eaebba407d5723bc57c085c9f0b29b7d0a702765cc1",
+  "platforms": "amd64 arm64 arm/v7",
+  "source": "https://github.com/MediaBrowser/Emby.SDK/tree/4.10.2.0",
+  "sdk": "net8.0 with Emby 4.10.2.0 assemblies"
+}

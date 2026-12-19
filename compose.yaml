@@ -1,0 +1,35 @@
+services:
+  fixtures:
+    build: fixtures
+    network_mode: none
+    volumes: [media:/media]
+  server:
+    image: ${SERVER_IMAGE:-emby/embyserver:4.10.2.0@sha256:7082c63b10a2fcb3805a7eaebba407d5723bc57c085c9f0b29b7d0a702765cc1}
+    environment:
+      TZ: UTC
+      UID: '0'
+      GID: '0'
+    volumes:
+      - media:/media:ro
+      - state:/config
+      - ./runtime/${RUN}/plugins:/config/plugins
+  runner: &client
+    image: python:3.12-slim@sha256:a0f57064cbdcd6285fa45f51237ab0b35ea8ebaed06a1f5973e89e19dfb86704
+
+    working_dir: /work
+    volumes:
+      - ./runtime/${RUN}/secret:/secret:ro
+      - ./bootstrap:/work:ro
+      - ./fixtures/manifest.json:/manifest.json:ro
+      - ./runtime/${RUN}/client:/client
+    environment:
+      SERVER_URL: http://server:8096
+    entrypoint: [python, -u]
+
+networks:
+  default:
+    internal: true
+volumes:
+  state:
+  media:
+  metadata:
